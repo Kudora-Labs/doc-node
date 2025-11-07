@@ -18,6 +18,12 @@ curl -fsSL "$BASE/genesis.json" -o "$NODE_HOME/config/genesis.json"
 ```bash
 kudorad config set client chain-id "$CHAIN_ID" --home "$NODE_HOME"
 ```
+
+```bash
+sudo chown -R kudora:kudora /home/kudora/.kudora
+sudo chmod -R u+rwX,go-rwx /home/kudora/.kudora
+```
+
 [➡️ Here to specialize as a Full Node](../Full-Node/Node-Configuration.md)
 
 [➡️ Here to specialize as a Sentry Node](../Sentry-Node/Node-Configuration.md)

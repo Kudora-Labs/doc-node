@@ -1,17 +1,17 @@
-# Firewall Configuration
+## Firewall Configuration
 
-## 1) Install nftables
+### 1. Install nftables
 
 ```bash
-sudo apt install nftables -y
+apt install nftables -y
 ````
 
-## 2) Edit configuration file
+### 2. Edit configuration file
 
 In the following configuration, ****ALL VARIABLES IN UPPERCASE BETWEEN < > MUST BE REPLACED WITH YOUR OWN VALUES, AND THE < > MUST BE REMOVED.**
 
 ```bash
-sudo nano /etc/nftables.conf
+nano /etc/nftables.conf
 ```
 
 Paste the following configuration:
@@ -38,7 +38,8 @@ table inet filter {
     tcp dport <SSH-PORT> //REPLACE                                           accept
 
     # P2P
-    tcp dport 26656                                                          accept
+    ip saddr <VALIDATOR_NODE_IP> //REPLACE tcp dport 26656                   accept
+    ip saddr <VALIDATOR_NODE_IP> //REPLACE tcp dport 26657                   accept
 
     log prefix "nft drop: " limit rate 5/second
     counter drop
@@ -54,29 +55,30 @@ table inet filter {
 }
 ```
 
-## 3) Test configuration
+### 3. Test configuration
 
 ```bash
 nft -c -f /etc/nftables.conf
 ```
 
-## 4) Apply configuration
+### 4. Apply configuration
 
 ```bash
 nft -f /etc/nftables.conf
 ```
 
-## 5) Active nftables
+### 5. Active nftables
 
 ```bash
-sudo systemctl enable nftables
+systemctl enable nftables
 ```
 
 ```bash
-sudo systemctl start nftables
+systemctl start nftables
 ```
 
 ```bash
-sudo systemctl status nftables
+systemctl status nftables
 ```
-[➡️ Here for User Setup](../Server/User-Setup.md)
+
+[➡️ Here to specialize as a Sentry Node](../Sentry-Node/Node-Configuration.md)

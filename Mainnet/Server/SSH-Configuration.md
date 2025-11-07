@@ -33,13 +33,16 @@ Reload the SSH daemon to apply the changes:
 sudo systemctl restart ssh
 ```
 
-## 4. Test the new connection
+### 4. Test the new connection
 
 In a **new terminal window**, test your SSH connection with the new port:
 
 ```bash
-ssh -p 2222 user@your_server_ip
+ssh -p <PORT> <USER>@<IP-SERVER>
 ```
-[➡️ Here to configure the firewall for a Full Node](../Full-Node/Firewall-Configuration.md)   
-[➡️ Here to configure the firewall for a Sentry Node](../Sentry-Node/Firewall-Configuration.md)  
-[➡️ Here to configure the firewall for a Validator Node](../Validator-Node/Firewall-Configuration.md)  
+
+[➡️ Here to configure the firewall for a Full Node](../Full-Node/Firewall-Configuration.md)
+
+[➡️ Here to configure the firewall for a Sentry Node](../Sentry-Node/Firewall-Configuration.md)
+
+[➡️ Here to configure the firewall for a Validator Node](../Validator-Node/Firewall-Configuration.md)

@@ -1,20 +1,20 @@
-# Firewall Configuration
+## Firewall Configuration
 
-## 1) Install nftables
+### 1. Install nftables
 
 ```bash
 sudo apt install nftables -y
 ````
 
-## 2) Edit configuration file
-
-In the following configuration, ****ALL VARIABLES IN UPPERCASE BETWEEN < > MUST BE REPLACED WITH YOUR OWN VALUES, AND THE < > MUST BE REMOVED.**
+## 2. Edit configuration file
 
 ```bash
 sudo nano /etc/nftables.conf
 ```
 
 Paste the following configuration:
+
+In the following configuration, **ALL VARIABLES IN UPPERCASE BETWEEN < > MUST BE REPLACED WITH YOUR OWN VALUES, AND THE < > MUST BE REMOVED.**
 
 ```nft
 #!/usr/sbin/nft -f
@@ -51,19 +51,19 @@ table inet filter {
 }
 ```
 
-## 3) Test configuration
+### 3. Test configuration
 
 ```bash
 nft -c -f /etc/nftables.conf
 ```
 
-## 4) Apply configuration
+### 4. Apply configuration
 
 ```bash
 nft -f /etc/nftables.conf
 ```
 
-## 5) Active nftables
+### 5. Active nftables
 
 ```bash
 sudo systemctl enable nftables
@@ -76,4 +76,5 @@ sudo systemctl start nftables
 ```bash
 sudo systemctl status nftables
 ```
-[➡️ Here for User Setup](../Server/User-Setup.md)
+
+[➡️ Here to set the Node Environneemnt Configuration](../Server/Node-Environment-Configuration.md)

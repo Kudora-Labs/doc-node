@@ -1,6 +1,8 @@
 ## Full Node Configuration
 
-`~/.kudora/config/app.toml`
+```bash
+nano .kudora/config/config.toml
+````
 
 Update the following fields:
 
@@ -21,6 +23,14 @@ enable = true
 enable = true
 ```
 
-[➡️ Here to start the Full Node](../Server/Systemctl-Configuration.md)
+```bash
+nano .kudora/config/app.toml
+````
 
-TO FINISH
+Update the following fields:
+
+```toml
+snapshot-interval = 1000
+```
+
+[➡️ Here to configure the Nginx reverse proxy for a Full Node](./Nginx-Configuration.md)

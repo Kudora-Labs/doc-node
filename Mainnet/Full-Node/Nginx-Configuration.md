@@ -134,4 +134,4 @@ sudo systemctl reload nginx
 sudo systemctl status nginx
 ```
 
-[➡️ Here for User Setup](../Server/User-Setup.md)
+[➡️ Here for log handling](../Server/Logging-Configuration.md)

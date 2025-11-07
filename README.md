@@ -1,21 +1,28 @@
 # README
 
-**👉 [Here to start](./Mainnet/Server/Prerequisites.md)**
+Start here: [User Setup](./Mainnet/Server/User-Setup.md)
 
 ## Table of Contents
 
-* **Getting Started**
+* **Base System Setup**
 
-  * [Prerequisites](./Mainnet/Server/Prerequisites.md)
-
-* **Server System Configuration**
-
-  * [SSH Configuration](./Mainnet/Server/SSH-Configuration.md)
   * [User Setup](./Mainnet/Server/User-Setup.md)
-  * [Environment Setup](./Mainnet/Server/Environnement-Setup.md)
+  * [SSH Configuration](./Mainnet/Server/SSH-Configuration.md)
+
+* **Node Software Installation**
+
+  * [Node Environment Configuration](./Mainnet/Server/Node-Environment-Configuration.md)
+  * [CosmWasm Install](./Mainnet/Server/CosmWasm-Install.md)
+  * [Kudorad Install](./Mainnet/Server/Kudorad-Install.md)
+
+* **Node Initialization**
+
   * [Scaffold Node](./Mainnet/Server/Scaffold-Node.md)
+
+* **Operations & Monitoring**
+
+  * [Logging Configuration](./Mainnet/Server/Logging-Configuration.md)
   * [Systemctl Configuration](./Mainnet/Server/Systemctl-Configuration.md)
-  * [Logrotate Configuration](./Mainnet/Server/Logrotate-Configuration.md)
 
 * **Node Roles**
 

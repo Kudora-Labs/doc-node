@@ -1,4 +1,8 @@
-## Environnement Setup
+## Node Environment Configuration
+
+```bash
+su - kudora
+````
 
 The following variables must be exported. You don’t need to change them.
 
