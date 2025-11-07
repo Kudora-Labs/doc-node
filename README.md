@@ -1,6 +1,6 @@
 # README
 
-Start here: [User Setup](./Mainnet/Server/User-Setup.md)
+**👉 [Here to start](./Mainnet/Server/User-Setup.md)**
 
 ## Table of Contents
 
