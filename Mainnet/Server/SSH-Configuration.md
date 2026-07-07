@@ -1,45 +1,49 @@
-## SSH Configuration
+# SSH Configuration
 
-By default, SSH runs on **port 22**.
-Since this is well-known, attackers often target port 22 with automated brute-force attempts.
+This page is for Linux servers only.
 
-Changing the SSH port reduces noise from automated scans and is considered a **security best practice**.
+If you are rehearsing on macOS, skip this page.
 
-### 1. Open the SSH configuration file
+## Recommended Baseline
+
+- keep one existing SSH session open while you test changes
+- prefer SSH keys over password login
+- change the default SSH port if your security policy requires it
+- disable password authentication once key access is confirmed
+
+## Minimal Linux Hardening
+
+Open:
 
 ```bash
 sudo nano /etc/ssh/sshd_config
 ```
 
-### 2. Locate the Port directive
+Recommended settings:
 
-Find the line that looks like this:
-
-```ini
-#Port 22
+```text
+Port 2222
+PermitRootLogin no
+PasswordAuthentication no
+PubkeyAuthentication yes
 ```
 
-Uncomment it (remove the `#`) and replace **22** with a custom port number.
-
-Choose a port between `1024–65535` that is **not already in use**.
-
-### 3. Restart SSH service
-
-**Always keep your original SSH session open until you confirm the new connection works, otherwise you may lock yourself out.**
-
-Reload the SSH daemon to apply the changes:
+Then reload SSH:
 
 ```bash
 sudo systemctl restart ssh
 ```
 
-## 4. Test the new connection
-
-In a **new terminal window**, test your SSH connection with the new port:
+Test the new session before closing your original terminal:
 
 ```bash
-ssh -p 2222 user@your_server_ip
+ssh -p 2222 your-user@your-server-ip
 ```
-[➡️ Here to configure the firewall for a Full Node](../Full-Node/Firewall-Configuration.md)   
-[➡️ Here to configure the firewall for a Sentry Node](../Sentry-Node/Firewall-Configuration.md)  
-[➡️ Here to configure the firewall for a Validator Node](../Validator-Node/Firewall-Configuration.md)  
+
+## Next Step
+
+Continue with the firewall page for your role:
+
+- [Full Node Firewall](../Full-Node/Firewall-Configuration.md)
+- [Sentry Node Firewall](../Sentry-Node/Firewall-Configuration.md)
+- [Validator Node Firewall](../Validator-Node/Firewall-Configuration.md)

@@ -1,101 +1,65 @@
-# Verification
+# Sentry Verification
 
-This page explains how to verify that your **Sentry Node** is working properly:
-- Is it reachable from outside (P2P)?
-- Is it fully synced?
-- Is it peered with your Validator?
-- Are only the right ports open?
+Do not use this page as proof of public-mainnet readiness if the bundle validation page failed earlier.
 
-**YOU MUST change:**
+## 1. Check The Container
 
 ```bash
-export VALIDATOR_ID="YOUR-VALIDATOR-NODE-ID"
-export SENTRY_IP="YOUR-SENTRY-PUBLIC-IP"
-````
-
-To get your `VALIDATOR_ID`, run this on your validator:
-
-```bash
-kudorad tendermint show-node-id
+cd "${KUDORA_ROLE_DIR}"
+docker compose ps
+docker compose logs --tail 100
 ```
 
-## 1) From Outside
-
-### Test P2P reachability
-
-Only P2P should be exposed:
+## 2. Confirm The Public Port Model
 
 ```bash
-nc -vz ${SENTRY_IP} 26656
+docker port kudora-sentry
 ```
 
-**Expected:** `succeeded` → your sentry accepts P2P connections.
+Expected:
 
-## 2) On the Sentry
+- `26656` is published
+- `26657` stays on `127.0.0.1`
 
-### 2.1 Check open ports on the server
+## 3. Confirm The Chain ID
 
 ```bash
-ss -lntp
+docker run --rm \
+  --network container:kudora-sentry \
+  curlimages/curl:8.8.0 \
+  -fsS http://127.0.0.1:26657/status | grep '"network":"kudora_12000-1"'
 ```
 
-**Expected:**
-
-* `*:26656` (P2P) should be the **only port bound on 0.0.0.0**.
-* All other services should be bound **only on 127.0.0.1**.
-
-If you see another service bound on `*` unexpectedly → ❌ review config / firewall.
-
----
-
-### 2.2 Show Sentry Node ID
+## 4. Confirm That The Validator Is A Peer
 
 ```bash
-kudorad tendermint show-node-id
+docker run --rm \
+  --network container:kudora-sentry \
+  curlimages/curl:8.8.0 \
+  -fsS http://127.0.0.1:26657/net_info | grep "${KUDORA_VALIDATOR_NODE_ID}"
 ```
 
-**Expected:** prints your Sentry’s Node ID.
-
----
-
-### 2.3 Check sync status
+## 5. Confirm Sync Health
 
 ```bash
-kudorad status | jq -r '.sync_info.catching_up'
+docker exec kudora-sentry /usr/local/bin/kudorad status \
+  --home /home/nonroot/.kudora \
+  --node tcp://127.0.0.1:26657
 ```
 
-**Expected:**
+Look for:
 
-* `false` → Node is **fully synced**
-* `true` → Node is **still syncing**
+```text
+"catching_up": false
+```
 
----
-
-### 2.4 List number of peers
+## 6. Confirm The Local Node ID
 
 ```bash
-curl -s http://127.0.0.1:26657/net_info | jq -r '.result.n_peers'
+docker exec kudora-sentry /usr/local/bin/kudorad comet show-node-id \
+  --home /home/nonroot/.kudora
 ```
 
-**Expected:** a number ≥ 1, showing how many peers are connected.
+If the container is healthy, the chain ID is correct, the validator node ID appears in `net_info`, and sync finishes, your sentry is working as intended.
 
----
-
-### 2.5 List peer IDs
-
-```bash
-curl -s http://127.0.0.1:26657/net_info | jq -r '.result.peers[].node_info.id'
-```
-
-**Expected:** list of peer IDs connected to your Sentry.
-
----
-
-### 2.6 Verify Validator presence
-
-```bash
-curl -s http://127.0.0.1:26657/net_info | jq -r --arg VID "$VALIDATOR_ID" '.result.peers[]?.node_info.id | select(.==$VID)'
-```
-
-**Expected:** prints your `VALIDATOR_ID` if your Sentry is correctly peered with your Validator.
-If nothing prints → your Validator is not connected.
+[➡️ Back To Mainnet Start](../README.md)

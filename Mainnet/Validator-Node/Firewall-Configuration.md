@@ -1,20 +1,31 @@
-# Firewall Configuration
+# Validator Firewall
 
-## 1) Install nftables
+This page is for Linux servers only.
 
-```bash
-sudo apt install nftables -y
-````
+## Goal
 
-## 2) Edit configuration file
+A validator should not behave like a public full node.
 
-In the following configuration, ****ALL VARIABLES IN UPPERCASE BETWEEN < > MUST BE REPLACED WITH YOUR OWN VALUES, AND THE < > MUST BE REMOVED.**
+Recommended model:
+
+- SSH is allowed
+- P2P `26656` is allowed only from sentry private IPs or a VPN/private subnet
+- public RPC, REST, gRPC, and EVM endpoints stay disabled or localhost-only
+
+## Example nftables Policy
+
+Replace:
+
+- `SSH_PORT`
+- `SENTRY_CIDR`
+
+Example:
+
+- `SENTRY_CIDR=10.0.0.0/24`
 
 ```bash
 sudo nano /etc/nftables.conf
 ```
-
-Paste the following configuration:
 
 ```nft
 #!/usr/sbin/nft -f
@@ -22,22 +33,19 @@ Paste the following configuration:
 flush ruleset
 
 table inet filter {
-
   chain input {
     type filter hook input priority 0; policy drop;
 
-    ct state established,related                           accept
-    ct state invalid                                       drop
-    iif lo                                                 accept
+    ct state established,related accept
+    ct state invalid drop
+    iif lo accept
 
-    # Allow ICMP (ping, diagnostics)
-    ip  protocol icmp   icmp type { echo-request, destination-unreachable, time-exceeded, parameter-problem } accept
-    ip6 nexthdr icmpv6 icmpv6 type { echo-request, destination-unreachable, time-exceeded, packet-too-big, parameter-problem } accept
+    ip protocol icmp accept
+    ip6 nexthdr icmpv6 accept
 
-    # SSH
-    tcp dport <SSH-PORT> //REPLACE                                           accept
+    tcp dport SSH_PORT accept
+    ip saddr SENTRY_CIDR tcp dport 26656 accept
 
-    log prefix "nft drop: " limit rate 5/second
     counter drop
   }
 
@@ -51,29 +59,15 @@ table inet filter {
 }
 ```
 
-## 3) Test configuration
+Apply:
 
 ```bash
-nft -c -f /etc/nftables.conf
-```
-
-## 4) Apply configuration
-
-```bash
-nft -f /etc/nftables.conf
-```
-
-## 5) Active nftables
-
-```bash
+sudo nft -c -f /etc/nftables.conf
+sudo nft -f /etc/nftables.conf
 sudo systemctl enable nftables
+sudo systemctl restart nftables
 ```
 
-```bash
-sudo systemctl start nftables
-```
+If you expose validator P2P publicly to the internet, you lose most of the sentry protection model.
 
-```bash
-sudo systemctl status nftables
-```
-[➡️ Here for User Setup](../Server/User-Setup.md)
+[➡️ Next: Validator Configuration](./Node-Configuration.md)

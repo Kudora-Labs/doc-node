@@ -1,20 +1,30 @@
-# Firewall Configuration
+# Full Node Firewall
 
-## 1) Install nftables
+This page is for Linux servers only.
 
-```bash
-sudo apt install nftables -y
-````
+If you are rehearsing on macOS, skip the firewall layer and keep the full node local.
 
-## 2) Edit configuration file
+## Goal
 
-In the following configuration, ****ALL VARIABLES IN UPPERCASE BETWEEN < > MUST BE REPLACED WITH YOUR OWN VALUES, AND THE < > MUST BE REMOVED.**
+A public full node usually exposes:
+
+- SSH
+- P2P on `26656`
+- optional HTTPS on `443` if you publish RPC or EVM behind a reverse proxy
+
+The raw node APIs should stay bound to `127.0.0.1` on the host and be published only through a reverse proxy if you really need public access.
+
+## Example nftables Policy
+
+Replace:
+
+- `SSH_PORT`
+
+with your real SSH port.
 
 ```bash
 sudo nano /etc/nftables.conf
 ```
-
-Paste the following configuration:
 
 ```nft
 #!/usr/sbin/nft -f
@@ -22,28 +32,20 @@ Paste the following configuration:
 flush ruleset
 
 table inet filter {
-
   chain input {
     type filter hook input priority 0; policy drop;
 
-    ct state established,related                           accept
-    ct state invalid                                       drop
-    iif lo                                                 accept
+    ct state established,related accept
+    ct state invalid drop
+    iif lo accept
 
-    # Allow ICMP (ping, diagnostics)
-    ip  protocol icmp   icmp type { echo-request, destination-unreachable, time-exceeded, parameter-problem } accept
-    ip6 nexthdr icmpv6 icmpv6 type { echo-request, destination-unreachable, time-exceeded, packet-too-big, parameter-problem } accept
+    ip protocol icmp accept
+    ip6 nexthdr icmpv6 accept
 
-    # SSH
-    tcp dport <SSH-PORT> //REPLACE                                           accept
-
-    # Nginx HTTPS reverse proxy
+    tcp dport SSH_PORT accept
+    tcp dport 26656 accept
     tcp dport 443 accept
 
-    # P2P
-    tcp dport 26656                                                          accept
-
-    log prefix "nft drop: " limit rate 5/second
     counter drop
   }
 
@@ -57,30 +59,18 @@ table inet filter {
 }
 ```
 
-## 3) Test configuration
+Then validate and apply:
 
 ```bash
-nft -c -f /etc/nftables.conf
-```
-
-## 4) Apply configuration
-
-```bash
-nft -f /etc/nftables.conf
-```
-
-## 5) Active nftables
-
-```bash
+sudo nft -c -f /etc/nftables.conf
+sudo nft -f /etc/nftables.conf
 sudo systemctl enable nftables
+sudo systemctl restart nftables
 ```
 
-```bash
-sudo systemctl start nftables
-```
+## Notes
 
-```bash
-sudo systemctl status nftables
-```
+- Do not open `26657`, `1317`, `9090`, `8545`, or `8546` directly to the internet unless you have a specific reason and an access-control plan.
+- The full node compose file in this guide binds those APIs to `127.0.0.1` by default.
 
-[➡️ Here to configure the Nginx reverse proxy for a Full Node](./Nginx-Configuration.md)  
+[➡️ Next: Full Node Configuration](./Node-Configuration.md)

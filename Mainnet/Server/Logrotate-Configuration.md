@@ -1,59 +1,39 @@
-## Logrotate Configuration
+# Docker Log Rotation
 
-Your node will produce logs that can grow quickly in size.  
-To keep disk usage under control, we use **logrotate** to rotate and compress logs automatically.
+Kudora runs in Docker in this guide, so the first log rotation layer should be Docker itself.
 
-### 1. Create the log directory
+## Recommended Compose Logging Block
 
-```bash
-mkdir -p /home/ubuntu/infra/logs
-````
+Add this block to the service in your `docker-compose.yml`:
 
-The log files will be created automatically when your node starts writing logs.
-
----
-
-### 2. Configure logrotate
-
-Create a new logrotate configuration file:
-
-```bash
-sudo nano /etc/logrotate.d/kudora-node
+```yaml
+logging:
+  driver: json-file
+  options:
+    max-size: "50m"
+    max-file: "7"
 ```
 
-Add the following content:
+This is already included in the role examples in this guide.
 
-```text
-/home/ubuntu/infra/logs/kudora.stdout.log
-/home/ubuntu/infra/logs/kudora.stderr.log {
-    daily
-    rotate 7
-    compress
-    missingok
-    notifempty
-    copytruncate
-}
-```
+## Useful Commands
 
-**Explanation:**
-
-* `daily` → rotate logs every day
-* `rotate 7` → keep 7 days of logs
-* `compress` → compress old logs
-* `missingok` → no error if the log file is missing
-* `notifempty` → do not rotate empty logs
-* `copytruncate` → truncate the original file after copying
-
----
-
-### 3. Test the configuration
-
-Check that the logrotate file is valid:
+Show recent logs:
 
 ```bash
-sudo logrotate -d /etc/logrotate.d/kudora-node
+docker compose logs --tail 100
 ```
 
-[➡️ Here to verify the Sentry Node installation](../Sentry-Node/Verification.md)
+Follow logs live:
 
-[➡️ Here to verify the Validator Node installation](../Validator-Node/Verification.md)
+```bash
+docker compose logs -f
+```
+
+## Optional Host-Level Rotation
+
+If your security policy requires host-managed log retention as well, keep Docker log files under normal Docker storage and rotate them through the Docker daemon policy.
+
+Do not redirect the node back to host-managed raw text files unless you have a specific operational reason.
+
+[➡️ Back To Mainnet Start](../README.md)

@@ -1,112 +1,78 @@
-# Verification
+# Validator Verification
 
-This page explains how to verify that your **Validator** is correctly isolated, fully synced, peered only with your Sentry, and actually validating blocks.
+This page verifies the validator runtime node.
 
-**YOU MUST change:**
+It does not assume you have already bonded the validator.
 
-```bash
-export SENTRY_ID="YOUR-SENTRY-NODE-ID"
-export VALIDATOR_IP="YOUR-VALIDATOR-PUBLIC-IP"
-````
-
-To get your `VALIDATOR_ID` and `VALIDATOR_ID`, run this on your validator and sentry respectively:
+## 1. Check The Container
 
 ```bash
-kudorad tendermint show-node-id
+cd "${KUDORA_ROLE_DIR}"
+docker compose ps
+docker compose logs --tail 100
 ```
 
-**DONT change:**
+## 2. Confirm The Host Port Model
 
 ```bash
-export VAL_CONS_ADDR="$(kudorad tendermint show-address)"
+docker port kudora-validator
 ```
 
-## 1) From Outside
+Expected:
 
-### Test that P2P is NOT publicly exposed
+- `26656` is bound only to the validator private interface you chose
+- `26657` is bound to `127.0.0.1`
 
-Your Validator should **not** be reachable from the internet.
+If `26656` is open on `0.0.0.0`, fix the compose file or firewall.
+
+## 3. Confirm The Sentry Peer
 
 ```bash
-nc -vz ${VALIDATOR_IP} 26656
+docker run --rm \
+  --network container:kudora-validator \
+  curlimages/curl:8.8.0 \
+  -fsS http://127.0.0.1:26657/net_info | grep "${KUDORA_SENTRY_NODE_ID}"
 ```
 
-**Expected:** connection **fails** (closed/timeout). If it succeeds, fix your firewall.
-
-## 2) On the Validator
-
-### 2.1 Check open ports on the server
+## 4. Confirm Sync Health
 
 ```bash
-ss -lntp
+docker exec kudora-validator /usr/local/bin/kudorad status \
+  --home /home/nonroot/.kudora \
+  --node tcp://127.0.0.1:26657
 ```
 
-**Expected:**
+Look for:
 
-* `*:26656` (P2P) should be the **only port bound on 0.0.0.0**.
-* All other services should be bound **only on 127.0.0.1**.
+```text
+"catching_up": false
+```
 
-If you see another service bound on `*` unexpectedly → ❌ review config / firewall.
-
-### 2.2 Show Validator Node ID
+## 5. Confirm The Local Node ID
 
 ```bash
-kudorad tendermint show-node-id
+docker exec kudora-validator /usr/local/bin/kudorad comet show-node-id \
+  --home /home/nonroot/.kudora
 ```
 
-**Expected:** prints your Validator’s Node ID.
+## 6. If You Have Already Bonded The Validator
 
-### 2.3 Verify peering with your Sentry
+Only after the validator has actually joined the validator set should you expect non-zero voting power.
+
+Run:
 
 ```bash
-curl -s http://127.0.0.1:26657/net_info | jq -r --arg SID "$SENTRY_ID" '.result.peers[]?.node_info.id | select(.==$SID)'
+docker exec kudora-validator /usr/local/bin/kudorad status \
+  --home /home/nonroot/.kudora \
+  --node tcp://127.0.0.1:26657
 ```
 
-**Expected:** prints your `SENTRY_ID`. If nothing prints → the validator is not connected to your Sentry.
+Then look for:
 
-### 2.4 Check sync status
-
-```bash
-kudorad status | jq -r '.sync_info.catching_up'
+```text
+"voting_power":"<non-zero>"
 ```
 
-**Expected:**
+If `voting_power` is `0`, that can still be normal when the node is healthy but the validator has not been bonded yet.
 
-* `false` → fully synced
-* `true`  → still syncing
-
-### 2.5 Confirm you are in the active validator set and see your voting power
-
-```bash
-kudorad status | jq -r '.validator_info.address,.validator_info.voting_power'
-```
-
-**Expected:** prints your consensus address and a **non-zero** voting power when bonded and in the active set.
-
-```bash
-kudorad q tendermint-validator-set | grep $(kudorad tendermint show-address)
-```
-
-**Expected:** your consensus address appears.
-
-### 2.6 Check signing activity / health
-
-```bash
-kudorad q slashing signing-info $(kudorad tendermint show-address) -o json \
-| jq -r '.val_signing_info.address,.val_signing_info.start_height,.val_signing_info.index_offset,.val_signing_info.jailed_until'
-```
-
-**Expected:**
-
-* `ADDRESS` → your validator consensus address (e.g. `kudovalcons...`)
-* `START_HEIGHT` → the block height where your validator started signing
-* `INDEX_OFFSET` → the number of tracked blocks since start
-* `JAILED_UNTIL` → if `1970-01-01T00:00:00Z`, your validator is **not jailed** ✅
-
-### 2.7 Quick liveness: latest block height/time
-
-```bash
-curl -s http://127.0.0.1:26657/status | jq -r '.result.sync_info.latest_block_height,.result.sync_info.latest_block_time'
-```
-
-**Expected:** height increases over time; block time is close to current UTC time.
+[➡️ Back To Mainnet Start](../README.md)

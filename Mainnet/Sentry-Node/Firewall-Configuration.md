@@ -1,20 +1,26 @@
-# Firewall Configuration
+# Sentry Node Firewall
 
-## 1) Install nftables
+This page is for Linux servers only.
 
-```bash
-sudo apt install nftables -y
-````
+## Goal
 
-## 2) Edit configuration file
+A sentry node should:
 
-In the following configuration, ****ALL VARIABLES IN UPPERCASE BETWEEN < > MUST BE REPLACED WITH YOUR OWN VALUES, AND THE < > MUST BE REMOVED.**
+- expose only P2P publicly on `26656`
+- keep RPC local for operator checks
+- hide the validator’s private address from the public network
+
+## Example nftables Policy
+
+Replace:
+
+- `SSH_PORT`
+
+with your real SSH port.
 
 ```bash
 sudo nano /etc/nftables.conf
 ```
-
-Paste the following configuration:
 
 ```nft
 #!/usr/sbin/nft -f
@@ -22,25 +28,19 @@ Paste the following configuration:
 flush ruleset
 
 table inet filter {
-
   chain input {
     type filter hook input priority 0; policy drop;
 
-    ct state established,related                           accept
-    ct state invalid                                       drop
-    iif lo                                                 accept
+    ct state established,related accept
+    ct state invalid drop
+    iif lo accept
 
-    # Allow ICMP (ping, diagnostics)
-    ip  protocol icmp   icmp type { echo-request, destination-unreachable, time-exceeded, parameter-problem } accept
-    ip6 nexthdr icmpv6 icmpv6 type { echo-request, destination-unreachable, time-exceeded, packet-too-big, parameter-problem } accept
+    ip protocol icmp accept
+    ip6 nexthdr icmpv6 accept
 
-    # SSH
-    tcp dport <SSH-PORT> //REPLACE                                           accept
+    tcp dport SSH_PORT accept
+    tcp dport 26656 accept
 
-    # P2P
-    tcp dport 26656                                                          accept
-
-    log prefix "nft drop: " limit rate 5/second
     counter drop
   }
 
@@ -54,29 +54,15 @@ table inet filter {
 }
 ```
 
-## 3) Test configuration
+Apply it:
 
 ```bash
-nft -c -f /etc/nftables.conf
-```
-
-## 4) Apply configuration
-
-```bash
-nft -f /etc/nftables.conf
-```
-
-## 5) Active nftables
-
-```bash
+sudo nft -c -f /etc/nftables.conf
+sudo nft -f /etc/nftables.conf
 sudo systemctl enable nftables
+sudo systemctl restart nftables
 ```
 
-```bash
-sudo systemctl start nftables
-```
+Keep RPC local. Do not open `26657`, `1317`, `9090`, `8545`, or `8546` publicly on a sentry.
 
-```bash
-sudo systemctl status nftables
-```
-[➡️ Here for User Setup](../Server/User-Setup.md)
+[➡️ Next: Sentry Node Configuration](./Node-Configuration.md)

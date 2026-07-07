@@ -1,67 +1,67 @@
-## Systemctl Configuration
+# Docker Compose With systemd
 
-To run your node as a background service and ensure it starts automatically on reboot, we configure **systemd**.
+This page is optional and Linux-only.
 
-This setup will:  
-- Run the node as the dedicated `kudora` user  
-- Redirect logs to the files managed by logrotate  
-- Automatically restart the node if it crashes  
+Use it if you want the server to start your Dockerized node automatically on boot.
 
----
+The node itself still runs in Docker.
+`systemd` only supervises `docker compose up -d`.
 
-### 1. Create the systemd service file
+## 1. Pick The Role Directory
+
+Examples:
+
+- full node: `${HOME}/kudora-mainnet/full-node`
+- sentry node: `${HOME}/kudora-mainnet/sentry-node`
+- validator node: `${HOME}/kudora-mainnet/validator-node`
+
+In the commands below, replace:
+
+```text
+YOUR_ROLE_DIRECTORY
+```
+
+with the real absolute path.
+
+## 2. Create The Unit File
 
 ```bash
 sudo nano /etc/systemd/system/kudora-node.service
-````
+```
 
-Paste the following content:
+Paste:
 
 ```ini
 [Unit]
-Description=Kudora Node
-After=network-online.target
+Description=Kudora Docker Node
+Requires=docker.service
+After=docker.service network-online.target
 
 [Service]
-User=kudora
-WorkingDirectory=/home/kudora/infra
-ExecStart=/home/kudora/go/bin/kudorad start --home /home/kudora/.kudora
-Restart=always
-RestartSec=5
-LimitNOFILE=4096
-StandardOutput=append:/home/kudora/infra/logs/kudora.stdout.log
-StandardError=append:/home/kudora/infra/logs/kudora.stderr.log
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=YOUR_ROLE_DIRECTORY
+ExecStart=/usr/bin/docker compose up -d
+ExecStop=/usr/bin/docker compose down
+TimeoutStartSec=0
 
 [Install]
 WantedBy=multi-user.target
 ```
 
----
-
-### 2. Reload systemd and enable the service
+## 3. Enable The Service
 
 ```bash
-sudo systemctl daemon-reexec
 sudo systemctl daemon-reload
 sudo systemctl enable kudora-node.service
-```
-
----
-
-### 3. Start the service
-
-```bash
 sudo systemctl start kudora-node.service
-```
-
----
-
-### 4. Check service status
-
-```bash
 sudo systemctl status kudora-node.service
 ```
 
-This will show logs and confirm if the node is running correctly.
+## Notes
 
-[➡️ Here for Sentry Node log handling](./Logrotate-Configuration)
+- keep the compose file in the role directory
+- keep the node state in the named Docker volume created by the role page
+- do not use this page until the role compose file is already working by hand
+
+[➡️ Next: Docker Log Rotation](./Logrotate-Configuration.md)
